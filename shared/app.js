@@ -9,6 +9,8 @@
     others: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#ffd86b" stroke-width="1.8" fill="rgba(56,189,248,0.18)"/><ellipse cx="12" cy="12" rx="4.6" ry="9.5" stroke="#7dd3fc" stroke-width="1.5"/><path d="M2.8 9h18.4M2.8 15h18.4" stroke="#7dd3fc" stroke-width="1.4"/></svg>`
   };
 
+  const CROWN_MINI = `<svg width="9" height="7" viewBox="0 0 16 12" fill="none" style="vertical-align:-0.5px;margin-right:1px"><path d="M1 10 L2.5 3 L6 6.5 L8 1.5 L10 6.5 L13.5 3 L15 10 Z" fill="#ffd94a" stroke="#fff4b8" stroke-width="0.9" stroke-linejoin="round"/></svg>`;
+
   const masthead = () => `
     <div class="mast">
       <div class="brand">
@@ -33,24 +35,55 @@
       </button>
     </div>`;
 
-  const rewardChipsForRank = (rank, coinsK) => {
-    const chips = [
-      `<span class="rw-chip coins"><img src="${A}coins-3d.png" alt="Coins">${coinsK}K Coins</span>`
-    ];
+  const onTopMini = () => `
+    <div class="ontop-mini">
+      <div class="ontop-hdr"><span>${cfg.key === 'others' ? 'REGION' : cfg.label}</span><span style="opacity:.7">▼</span></div>
+      <div class="ontop-row1"><span>${CROWN_MINI}#1</span><span class="ontop-bars"><i></i><i></i></span></div>
+      <svg class="ontop-arrow" viewBox="0 0 24 34" fill="none">
+        <defs><linearGradient id="ua-w-${cfg.key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff07c"/><stop offset="55%" stop-color="#ffaa1d"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs>
+        <path d="M12 2 L22 14 H16 V32 H8 V14 H2 Z" fill="url(#ua-w-${cfg.key})" stroke="#fff7cc" stroke-width="1"/>
+      </svg>
+    </div>`;
+
+  const rewardTile = (stageHtml, l1, l2) => `
+    <div class="r-tile">
+      <div class="r-stage">${stageHtml}</div>
+      <div class="r-cap"><b>${l1}</b><span>${l2}</span></div>
+    </div>`;
+
+  const rewardGridForRank = (rank, coinsK) => {
     if (rank === 1) {
-      chips.push(
-        `<span class="rw-chip"><img src="${A}frame-${cfg.key}.png" alt="Frame">Avatar Frame 7d</span>`,
-        `<span class="rw-chip"><img src="${A}car.png" alt="Car">Luxury Car 7d</span>`,
-        `<span class="rw-chip"><img src="${A}room-logo.png" alt="Logo">Room Logo 7d</span>`,
-        `<span class="rw-chip">▲ On Top Pin 48h</span>`
-      );
-    } else if (rank === 2 || rank === 3) {
-      chips.push(
-        `<span class="rw-chip"><img src="${A}frame-${cfg.key}.png" alt="Frame">Avatar Frame 7d</span>`,
-        `<span class="rw-chip"><img src="${A}room-logo.png" alt="Logo">Room Logo 7d</span>`
-      );
+      return `
+        <div class="rw-grid-wrap">
+          <div class="rewards-3">
+            ${rewardTile(`<img src="${A}coins-3d.png" alt="Coins">`, coinsK + 'K COINS', 'TO ROOM OWNER')}
+            ${rewardTile(`<img src="${A}frame-${cfg.key}.png" alt="Avatar Frame">`, 'AVATAR FRAME', '7 DAYS')}
+            ${rewardTile(`<div class="car-box"><img src="${A}car.png" alt="Luxury Car"></div>`, 'LUXURY CAR', '7 DAYS')}
+          </div>
+          <div class="rewards-2">
+            ${rewardTile(`<img src="${A}room-logo.png" alt="Room Logo">`, 'ROOM LOGO', '7 DAYS')}
+            ${rewardTile(onTopMini(), 'ON TOP PIN', '48 HOURS')}
+          </div>
+        </div>`;
     }
-    return chips.join('');
+    if (rank === 2 || rank === 3) {
+      return `
+        <div class="rw-grid-wrap">
+          <div class="rewards-3">
+            ${rewardTile(`<img src="${A}coins-3d.png" alt="Coins">`, coinsK + 'K COINS', 'TO ROOM OWNER')}
+            ${rewardTile(`<img src="${A}frame-${cfg.key}.png" alt="Avatar Frame">`, 'AVATAR FRAME', '7 DAYS')}
+            ${rewardTile(`<img src="${A}room-logo.png" alt="Room Logo">`, 'ROOM LOGO', '7 DAYS')}
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="r45-reward-bar">
+        <img src="${A}coins-3d.png" alt="${coinsK}K Coins">
+        <div>
+          <b>${coinsK}K COINS</b>
+          <span>Sent directly to the Room Owner</span>
+        </div>
+      </div>`;
   };
 
   const rankLabels = {
@@ -61,10 +94,9 @@
     5: '5TH PLACE ROOM'
   };
 
-  const top1 = cfg.winners[0];
   const top3 = cfg.winners.slice(0, 3);
   const rank45 = cfg.winners.slice(3, 5);
-  const totalCoinsK = cfg.winners.reduce((sum, w) => sum + w.coinsK, 0);
+  const maxUsd = Math.round(cfg.winners[0].coinsK / 10);
 
   /* -------- SLIDE 1: COVER -------- */
   const slide1 = `
@@ -78,31 +110,21 @@
         </header>
 
         <div class="cover-stage">
-          <img src="${A}r2-hero.jpg" alt="Round 2 Trophy">
-          <div class="champ-ribbon">
-            <div class="champ-left">
-              <img src="${A}emblem-1.png" alt="#1 Champion">
-              <div>
-                <div class="champ-tag">★ ROUND 2 #1 CHAMPION</div>
-                <div class="champ-id">ROOM ${top1.roomId}</div>
-              </div>
-            </div>
-            <div class="champ-pts">${top1.totalPts} PTS</div>
-          </div>
+          <img src="${A}r2-hero.jpg" alt="Round 2 Event Room">
         </div>
 
         <div class="stat-grid">
           <div class="stat-card gold">
-            <div class="stat-val">${totalCoinsK}K</div>
-            <div class="stat-lbl">COINS AWARDED</div>
+            <div class="stat-val">MAX $${maxUsd}</div>
+            <div class="stat-lbl">TOP PRIZE</div>
           </div>
           <div class="stat-card">
-            <div class="stat-val">${cfg.winners.length} ROOMS</div>
-            <div class="stat-lbl">WINNERS</div>
+            <div class="stat-val">NO NEED</div>
+            <div class="stat-lbl">REVIEW</div>
           </div>
           <div class="stat-card">
-            <div class="stat-val">${top1.totalPts} PTS</div>
-            <div class="stat-lbl">TOP SCORE</div>
+            <div class="stat-val">5 ROOMS</div>
+            <div class="stat-lbl">WINNER</div>
           </div>
         </div>
 
@@ -134,9 +156,7 @@
         <div class="sc-pill"><span>User Points</span><b>${w.userPts}</b></div>
         <div class="sc-pill gift"><span>Lucky Gift Points</span><b>${w.giftPts}</b></div>
       </div>
-      <div class="rw-strip">
-        ${rewardChipsForRank(w.rank, w.coinsK)}
-      </div>
+      ${rewardGridForRank(w.rank, w.coinsK)}
     </article>`;
 
   const slide2 = `
@@ -177,9 +197,7 @@
         <div class="sc-pill"><span>User Points</span><b>${w.userPts}</b></div>
         <div class="sc-pill gift"><span>Lucky Gift Points</span><b>${w.giftPts}</b></div>
       </div>
-      <div class="rw-strip">
-        ${rewardChipsForRank(w.rank, w.coinsK)}
-      </div>
+      ${rewardGridForRank(w.rank, w.coinsK)}
     </article>`;
 
   const emptyRank5Card = cfg.winners.length < 5 ? `
